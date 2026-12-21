@@ -2,19 +2,17 @@ services:
   - type: web
     name: book-club
     runtime: node
-    plan: starter
-    buildCommand: node --check server.cjs
+    plan: free
+    buildCommand: npm install --omit=dev && node --check server.cjs
     startCommand: node server.cjs
-    disk:
-      name: club-data
-      mountPath: /var/data
-      sizeGB: 1
+    healthCheckPath: /
     envVars:
       - key: NODE_VERSION
         value: "24"
       - key: BOOK_HOST
         value: "0.0.0.0"
-      - key: BOOK_DB
-        value: /var/data/club.sqlite
+      - key: DATABASE_URL
+        sync: false
       - key: SETUP_KEY
         sync: false
+
