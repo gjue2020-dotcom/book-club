@@ -1,8 +1,29 @@
 const http=require('node:http'),fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path')
-const db=new(require('node:sqlite').DatabaseSync)(process.env.BOOK_DB||path.join(__dirname,'club.sqlite'))
-db.exec('CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY,data TEXT)')
-const read=()=>JSON.parse(db.prepare('SELECT data FROM club WHERE id=1').get()?.data||'{"users":[],"notes":[],"open":[],"sessions":[]}')
-const save=d=>db.prepare('INSERT OR REPLACE INTO club VALUES(1,?)').run(JSON.stringify(d))
+if(!process.env.DATABASE_URL)throw Error('DATABASE_URL is required')
+const {Pool}=require('pg')
+const url=new URL(process.env.DATABASE_URL)
+for(const name of ['sslmode','sslrootcert','sslcert','sslkey','ssl'])url.searchParams.delete(name)
+const pool=new Pool({connectionString:url.toString(),ssl:{rejectUnauthorized:true},max:4,connectionTimeoutMillis:15000,idleTimeoutMillis:15000})
+pool.on('error',()=>console.error('Database connection closed'))
+async function initialize(){
+ await pool.query('CREATE TABLE IF NOT EXISTS club(id INTEGER PRIMARY KEY,data TEXT NOT NULL)')
+ await pool.query('INSERT INTO club(id,data) VALUES(1,$1) ON CONFLICT(id) DO NOTHING',[JSON.stringify({users:[],notes:[],open:[],sessions:[]})])
+}
+async function transaction(action,fn){
+ const client=await pool.connect()
+ try{
+  await client.query('BEGIN')
+  const result=await client.query('SELECT data FROM club WHERE id=1'+(action==='state'?'':' FOR UPDATE'))
+  const state=JSON.parse(result.rows[0].data)
+  const response=fn(state)
+  if(action!=='state')await client.query('UPDATE club SET data=$1 WHERE id=1',[JSON.stringify(state)])
+  await client.query('COMMIT')
+  return response
+ }catch(err){
+  await client.query('ROLLBACK').catch(()=>{})
+  throw err
+ }finally{client.release()}
+}
 const token=()=>crypto.randomBytes(24).toString('hex'),hash=(p,s)=>crypto.scryptSync(p,s,64).toString('hex')
 function week(){
  let t=new Date(Date.now()+32400000)
@@ -11,7 +32,7 @@ function week(){
 }
 function check(v,m='요청을 확인해 주세요.'){if(!v)throw Error(m)}
 let tries=[]
-http.createServer(async(req,res)=>{
+const server=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
  if(req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');return res.end(fs.readFileSync(path.join(__dirname,'index.html')))}
@@ -20,13 +41,15 @@ http.createServer(async(req,res)=>{
  try{
  check(req.method==='POST'&&req.headers['content-type']==='application/json'&&(!req.headers.origin||new URL(req.headers.origin).host===req.headers.host))
  let raw='';req.setEncoding('utf8');for await(let part of req){raw+=part;check(raw.length<30000)}
- const b=JSON.parse(raw),a=b.action,d=read(),w=week(),now=Date.now()
+ const b=JSON.parse(raw),a=b.action
+ const result=await transaction(a,d=>{
+ const w=week(),now=Date.now()
  const val=(k,max=80,required=true)=>{let v=b[k];check(typeof v==='string'&&v.length<=max&&(!required||v.trim()),'입력값과 글자 수를 확인해 주세요.');return v.trim()}
  let sid=req.headers.cookie?.match(/(?:^|; )leaf=([a-f0-9]+)/)?.[1]
  d.sessions=d.sessions.filter(x=>x.until>now)
  let u=d.users.find(x=>x.id===d.sessions.find(s=>s.sid===sid)?.uid)
- const reply=o=>res.end(JSON.stringify(o))
- if(a==='logout'){d.sessions=d.sessions.filter(x=>x.sid!==sid);save(d);res.setHeader('Set-Cookie','leaf=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');return reply({setup:!d.users.length})}
+ const reply=o=>JSON.stringify(o)
+ if(a==='logout'){d.sessions=d.sessions.filter(x=>x.sid!==sid);res.setHeader('Set-Cookie','leaf=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');return reply({setup:!d.users.length})}
  if(['login','join','start'].includes(a)){
  tries=tries.filter(t=>now-t<60000);check(tries.length<60,'잠시 후 다시 시도해 주세요.');tries.push(now)
  let name=val('name',16),pw=val('pw',128);check(pw.length>=8,'비밀번호는 8자 이상 입력해 주세요.')
@@ -60,7 +83,7 @@ http.createServer(async(req,res)=>{
  let n=d.notes.find(x=>x.id===b.id);check(n&&visible(n)&&n.uid!==u.id&&[0,1,2,3].includes(b.i))
  if(n.stickers[u.id]===b.i)delete n.stickers[u.id];else n.stickers[u.id]=b.i
  }
- if(a!=='state')save(d)
+
  const notes=d.notes.flatMap(n=>{
  let full=visible(n),mine=n.uid===u.id,early=n.mode==='early'
  if(!mine&&!full&&!early)return []
@@ -70,8 +93,9 @@ http.createServer(async(req,res)=>{
  if(full)Object.assign(info,{counts:[0,1,2,3].map(i=>Object.values(n.stickers).filter(x=>x===i).length),pick:n.stickers[u.id]})
  return [info]
  })
- reply({name:u.name,title:d.title,code:admin?d.code:null,week:w,open:d.open,notes,count:d.users.length})
- }catch(e){res.statusCode=400;res.end(JSON.stringify({error:/[가-힣]/.test(e.message)?e.message:'요청을 처리하지 못했어요.'}))}
-}).listen(Number(process.env.PORT||4387),process.env.BOOK_HOST||'127.0.0.1')
-
-
+ return reply({name:u.name,title:d.title,code:admin?d.code:null,week:w,open:d.open,notes,count:d.users.length})
+ })
+ res.end(result)
+ }catch(e){res.removeHeader('Set-Cookie');res.statusCode=400;res.end(JSON.stringify({error:/[가-힣]/.test(e.message)?e.message:'요청을 처리하지 못했어요.'}))}
+})
+initialize().then(()=>server.listen(Number(process.env.PORT||4387),process.env.BOOK_HOST||'127.0.0.1')).catch(()=>{console.error('Database setup failed. Check DATABASE_URL.');process.exit(1)})
