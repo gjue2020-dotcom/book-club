@@ -1,0 +1,120 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>책책책책을 읽읍시다 · 우리 독서모임</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf6e9;color:#303f34;font:16px/1.65 "Malgun Gothic",sans-serif;letter-spacing:-.035em}main{max-width:1040px;margin:auto;padding:24px 24px 80px}header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:24px}strong{font-size:26px;letter-spacing:-2px}b,strong{font-weight:900}small,.soft{color:#647468;font-size:14px}button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit;border-radius:10px;border:2px solid #364a3e;padding:10px 15px;background:#fffef8}button{cursor:pointer;font-weight:bold;box-shadow:0 3px #364a3e}button:hover{filter:brightness(.96)}button:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.45;cursor:default}.green{background:#295944;color:white}.gold,.active{background:#ffcf68}.plain{border:0;background:transparent;box-shadow:none;padding:6px;color:#586958}input,textarea,select{width:100%;margin:6px 0 15px;border:1px solid #a7af9f;background:white}textarea{resize:vertical}label{font-size:15px;font-weight:bold}h1,h2,h3,p{margin:0 0 14px}h1{font-size:clamp(29px,4vw,46px);line-height:1.33;letter-spacing:-.06em}h2{letter-spacing:-.06em}canvas{display:block;image-rendering:pixelated}#hero{width:100%;border-radius:14px;border:2px solid #374c3d;box-shadow:0 4px #374c3d}.login{display:grid;grid-template-columns:1.35fr 1fr;gap:52px;align-items:center;padding:5vh 0}.panel,article{border:2px solid #425343;border-radius:16px;box-shadow:0 4px #425343;background:#fffdf6;padding:26px;min-width:0}.panel{max-width:660px;margin:auto}.intro p{margin:16px 0 30px}.wide{width:100%}.tag{display:inline-block;background:#e2edce;color:#375638;border-radius:7px;padding:4px 10px;font-weight:bold;font-size:14px;margin-bottom:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,355px),1fr));gap:20px}.between{justify-content:space-between}nav{margin:25px 0}article{overflow-wrap:anywhere}article h3{margin:15px 0;font-size:21px;white-space:pre-wrap}article p{white-space:pre-wrap}hr{border:0;border-top:2px dashed #e1dbca;margin:18px 0}.reactions button{font-size:14px;padding:5px 9px;border-width:1px;box-shadow:none}#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);color:white;background:#263e33;border-radius:12px;padding:12px 22px;z-index:3;width:max-content;max-width:90%}#toast:empty{display:none}.book{background:#fff0c8;padding:10px 14px;border-radius:8px}.big article{font-size:clamp(22px,3vw,32px);padding:5vw}.big h3{font-size:1.25em}.logo{display:flex;align-items:center;gap:10px}.scene{display:grid;grid-template-columns:1fr 40%;gap:24px;align-items:center;margin:20px 0 34px}.empty{text-align:center;padding:36px 12px;background:#fffdf680;border:2px dashed #c8c7ad;border-radius:16px}.tabs{display:flex;gap:8px;margin:0 0 18px}.tabs button{flex:1}code{letter-spacing:2px;font-size:18px}button:focus-visible{outline:3px solid #dc793e} 
+@media(max-width:760px){main{padding:16px 14px 60px}.login,.scene{display:flex;flex-direction:column;gap:18px;padding:0;align-items:stretch}.panel,article{padding:19px}.intro p{margin:8px 0 16px}.login #hero,.scene #hero{max-width:420px;margin:auto}header{margin-bottom:14px}button{padding:9px 11px;font-size:14px}h2{font-size:21px}.row,nav{gap:7px}.scene{margin-bottom:22px}.panel{width:100%}}
+
+summary{cursor:pointer}.fold{display:grid;gap:14px;grid-column:1/-1}.fold article{padding:18px 22px}.fold summary{display:flex;align-items:center;gap:13px}.fold summary::-webkit-details-marker{display:none}.fold summary:after{content:"⌄";font-size:25px;margin-left:auto;line-height:1}.fold details[open]>summary:after{transform:rotate(180deg)}.fold summary div{min-width:0}.fold summary b{text-wrap:pretty;display:block;font-size:19px;line-height:1.5;margin-top:5px}.fold .tag{margin:0 8px 0 0}.fold p{margin-top:7px}.fold h3{margin:14px 0 0}.fold .row{margin-top:12px}.fold .book{margin-top:12px}.fold summary:hover{color:#39724b}.fold .example{color:#735223;font-size:15px}.fold summary span{font-size:14px}.fold summary small{display:block;margin-top:4px}
+@media(max-width:560px){strong{font-size:21px;letter-spacing:-1px}.fold article{padding:15px}.logo{gap:6px}header .row{margin-left:auto}}
+</style>
+<main></main><div role=status id=toast></div>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+function paint(){
+let c=$('#hero');if(!c)return
+let g=c.getContext('2d'),ink='#463b39',seed=49,r=()=>((seed=seed*16807%2147483647)/2147483647),box=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h)},oval=(x,y,w,h,f)=>{for(let i=-h;i<=h;i++){let l=Math.round(w*Math.sqrt(1-i*i/h/h));box(x-l,y+i,2*l+1,1,f)}}
+box(0,0,200,110,'#a6dce6')
+for(let [x,y] of [[47,22],[132,14],[171,33],[91,35]]){oval(x,y,10,6,'#fffbea');oval(x+10,y+2,8,4,'#fffbea');box(x-15,y+3,36,4,'#fffbea')}
+oval(101,17,9,9,'#fff2a0')
+for(let i=0;i<12;i++)oval(i*19,68,28,Math.floor(r()*17+13),'#79b69b')
+box(0,65,200,45,'#b7d977')
+for(let x of [16,180]){
+box(x-4,16,10,56,'#694e40');box(x-2,18,5,53,'#ab7549')
+for(let j=0;j<36;j++){let X=x+Math.floor(r()*57)-28,Y=Math.floor(r()*34)-7;oval(X,Y,14,12,'#306449');oval(X,Y-3,13,12,'#579451');oval(X-3,Y-8,10,6,'#83b955')}
+}
+for(let i=0;i<160;i++){let x=Math.floor(r()*200),y=66+Math.floor(r()*44);box(x,y,3,1,'#80b85b');if(i%6===0){box(x,y-3,1,3,'#488f50');box(x-1,y-4,3,2,i%4?'#fff9d3':'#fa926b')}}
+oval(100,89,56,10,'#8bbb5d');box(55,80,90,15,'#ffb395');for(let x=57;x<145;x+=7)box(x,80,3,15,'#ffdac0')
+function friend(x,bunny){
+let fur=bunny?'#fff8df':'#efa65a'
+for(let s of [-1,1]){let X=x+s*9;oval(X,51,5,bunny?16:9,ink);oval(X,51,4,bunny?15:8,fur);oval(X,51,2,bunny?10:5,'#ffac96')}
+oval(x,76,14,12,ink);oval(x,76,13,11,fur);oval(x,60,17,14,ink);oval(x,60,16,13,fur)
+for(let s of [-1,1]){box(x+6*s-1,58,2,4,ink);box(x+10*s-2,63,5,2,'#fa9275')}
+box(x-1,62,3,1,ink);box(x,63,1,2,ink)
+for(let i=-13;i<=13;i++){let y=72-Math.floor(Math.abs(i)/4);box(x+i,y,1,16,ink);if(Math.abs(i)<13&&i){box(x+i,y+1,1,14,'#fff6cf');box(x+i,y+3,1,12,bunny?'#50876b':'#da654e')}}
+for(let s of [-1,1]){oval(x+s*13,77,3,3,ink);oval(x+s*13,77,2,2,fur)}
+}
+friend(79,true);friend(121,false)
+for(let i=0;i<3;i++){box(34+i*2,87-i*5,20,5,ink);box(35+i*2,88-i*5,18,3,['#dc7055','#fff7cd','#57997f'][i])}
+for(let [x,y] of [[98,44],[58,47],[145,55],[151,25]]){box(x,y-3,1,7,'#fff6ac');box(x-2,y,5,1,'#fff6ac')}
+}
+let d={},view='home',index=0,joining=false,timer
+const hero='<canvas aria-label="숲 속에서 함께 책 읽는 토끼와 곰" id=hero width=200 height=110></canvas>'
+const btn=(label,act,cls='')=>'<button type=button class="'+cls+'" onclick="'+act+'">'+label+'</button>'
+function say(s){$('#toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',4000)}
+async function api(action='state',data={}){
+let res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})})
+let out=await res.json();if(out.error)throw Error(out.error);d=out
+}
+async function go(v='home',action='state',data={}){
+try{await api(action,data);view=v;render();if(action!=='react')scrollTo(0,0)}catch(e){say(e.message)}
+}
+function show(v){view=v;render();scrollTo(0,0)}
+function logo(){return '<div class=logo><svg width=36 height=36 viewBox="0 0 18 18" shape-rendering="crispEdges"><path fill="#386644" d="M8 9V6H4V5H3V2h4v1h2v2h1V2h2V1h4v3h-1v2h-4v1h-1v2Z"/><path fill="#344a38" d="M0 7h6v1h6V7h6v9h-6v1H6v-1H0Z"/><path fill="#ffc666" d="M1 8h4v1h3v6H5v-1H1zm16 0h-4v1h-3v6h3v-1h4z"/></svg><strong>책책책책을 읽읍시다</strong></div>'}
+const field=(label,name,opt='',v='')=>'<label>'+label+'<input name="'+name+'" '+opt+' value="'+esc(v)+'"></label>'
+function render(){
+main.className='';if(view!=='archive'||!d.name){archiveRows=[];searchText='';scope='all'}
+if(!d.name){
+let create=d.setup,signup=create||joining
+main.innerHTML='<header>'+logo()+'</header><div class=login><div class=intro>'+hero+'</div><form class="panel wide"><h2>'+(create?'모임장 계정 만들기':'모임 입장')+'</h2>'+(create?'<p class=soft>멤버는 초대 코드로 가입해요.</p>'+field('모임장 등록 키','setupKey','required type=password autocomplete=off')+field('모임 이름','title','required maxlength=24 placeholder="예) 토요일 책방"'):'<div class=tabs>'+btn('로그인','joining=false;render()',joining?'':'active')+btn('초대받았어요','joining=true;render()',joining?'active':'')+'</div>'+(joining?field('초대 코드','code','required'):''))+field('닉네임','name','required maxlength=16 autocomplete=username')+field('비밀번호','pw','type=password required minlength=8 maxlength=128 placeholder="8자 이상" autocomplete='+(signup?'new-password':'current-password'))+'<button class="wide green">'+(create?'모임장으로 시작하기':joining?'모임 가입하기':'로그인')+'</button></form></div>'
+$('form').onsubmit=e=>{e.preventDefault();go(location.hash==='#archive'?'archive':'home',create?'start':joining?'join':'login',Object.fromEntries(new FormData(e.target)))};paint();return
+}
+let mine=d.notes.find(n=>n.mine&&n.week===d.week),opened=d.open.includes(d.week),week=d.notes.filter(n=>n.week===d.week&&(n.full||n.mode!=='private')),visible=week.filter(n=>n.full||!n.mine||n.mode==='early')
+main.innerHTML='<header>'+logo()+'<div class=row><b>'+esc(d.name)+(d.code?' · 모임장':'')+'</b>'+btn('로그아웃',"joining=false;go('home','logout')",'plain')+'</div></header>'
+if(view==='write'){
+let old=d.notes.filter(n=>n.mine&&n.week!==d.week).reverse()
+main.innerHTML+='<form class=panel>'+btn('← 책장으로',"show('home')",'plain')+'<h2>이번 주 기록</h2>'+(old.length?'<label>지난 고민 이어 쓰기<select id=old><option value="">이번 주 고민 직접 쓰기</option>'+old.map((n,i)=>'<option value='+i+'>'+n.week+' · '+esc(n.q.slice(0,36))+'</option>').join('')+'</select></label>':'')+'<label>나의 고민<textarea required name=q rows=3 maxlength=500 placeholder="요즘 어떤 생각이 마음에 남나요?">'+esc(mine?.q)+'</textarea></label><label>찾은 실마리<textarea name=hint rows=5 maxlength=3000 placeholder="책의 어떤 대목에서 내 생각이 조금 달라졌나요?">'+esc(mine?.hint)+'</textarea></label>'+field('도움이 된 책','book','maxlength=150 placeholder="책 제목 · 저자"',mine?.book)+'<label>이번 주 공개 범위<select name=mode><option value=private>나만 보기</option><option value=early>고민 미리 공개</option><option value=day>모임 당일 공개</option></select></label><p class=soft id=help></p><button class="wide green">기록 저장하기</button></form>'
+let f=$('form');if(old.length)$('#old').onchange=e=>f.q.value=old[e.target.value]?.q??mine?.q??''
+f.mode.value=mine?.mode||'private'
+f.mode.onchange=()=>$('#help').textContent=f.mode.value==='private'?'모임장이 책장을 열어도 나만 볼 수 있어요.':opened?'이미 책장이 열렸어요. 저장하면 모든 모임원에게 바로 공개돼요.':(f.mode.value==='early'?'고민은 지금 공개돼요. 입력한 책과 실마리는 ':'전체 기록은 ')+'모임장이 책장을 열면 공개돼요. 나중에 가입한 멤버도 볼 수 있어요.'
+f.mode.onchange();f.onsubmit=e=>{e.preventDefault();go('mine','save',{week:d.week,opened,...Object.fromEntries(new FormData(f))})};return
+}
+let shared=d.notes.filter(n=>n.full||(!n.mine||n.mode==='early'))
+let list=view==='mine'?d.notes.filter(n=>n.mine).reverse():view==='archive'?shared.filter(n=>n.week!==d.week).reverse():visible
+if(view==='big'){
+main.className='big';index=Math.max(0,Math.min(index,list.length-1))
+main.innerHTML='<header>'+logo()+btn('발표 종료',"go()")+'</header>'+(list.length?card(list[index])+'<nav class="between">'+btn('← 이전','index--;render()')+'<b>'+(index+1)+' / '+list.length+'</b>'+btn('다음 →','index++;render()')+'</nav>':'공개된 기록이 없어요.');return
+}
+main.innerHTML+='<section class=scene><div><span class=tag>'+esc(d.title)+' · '+d.count+'명</span><h1>' + ({home:'이번 주 책장',mine:'내 기록',archive:'지난 책장'})[view] + '</h1>'+(view==='home'?'<p>'+d.week.replaceAll('-','. ')+' 주간　·　'+(opened?'책장이 열렸어요':'모임을 기다리고 있어요')+'</p>':view==='archive'?'<p>지난주까지 모임에 공개된 기록</p>':'')+'<div class=row>'+btn(mine?'내 기록 수정':'＋ 기록 쓰기',"show('write')",'green')+(d.code&&!opened?btn('책장 열기',"if(confirm('이번 주 공유에 동의한 기록을 모두 공개할까요?'))go('home','open',{week:d.week})",'gold'):'')+(view==='home'&&visible.length?btn('크게 보기',"index=0;show('big')"):'')+'</div>'+(d.code?'<details style="margin-top:16px"><summary>모임원 초대</summary><code>'+d.code+'</code><p class=soft>모임 주소와 코드를 함께 알려 주세요. 새 멤버도 이전 공개 기록을 볼 수 있어요.</p></details>':'')+'</div>'+hero+'</section><nav>'+['이번 주','지난 책장','내 기록'].map((s,i)=>{let v=['home','archive','mine'][i];return btn(s,"go('"+v+"')",view===v?'active':'plain')}).join('')+btn('↻ 새로고침','location.reload()','plain')+'</nav><div class=grid>'+(view==='archive'?archive(list):view==='mine'&&list.length?'<div class=fold>'+list.map(card).join('')+'</div>':list.length?list.map(card).join(''):'<div class=empty><h3>'+({mine:'첫 고민을 기록해 볼까요?',archive:'지난 책장이 아직 비어 있어요',home:'아직 공개된 고민이 없어요'})[view]+'</h3><p class=soft>'+(view==='home'?'미리 공개한 고민은 여기에 모여요. 내 글은 ‘내 기록’에서 확인하세요.':'')+'</p></div>')+'</div>';if(view==='archive'){$(".scene p").replaceWith($("#searchBar"));$("#scope").value=scope;searchArchive(searchText);document.querySelectorAll('.scene .row,.scene details,.scene canvas').forEach(el=>el.remove());document.querySelector('.scene').style.display='block'}paint()
+}
+let archiveRows=[],searchText='',scope='all'
+function searchArchive(value){
+ searchText=value
+ const clean=s=>String(s??'').normalize('NFC').toLowerCase().replace(/\s+/g,'')
+ const term=clean(value)
+ $('#archiveSearch').placeholder=scope==='all'?'검색어 입력':$('#scope').selectedOptions[0].text+' 검색'
+ const matches=archiveRows.filter(n=>{
+   const fields={name:n.name,q:n.q,book:n.full?n.book:'',hint:n.full?n.hint:''}
+   return (scope==='all'?Object.values(fields):[fields[scope]]).some(v=>clean(v).includes(term))
+ })
+ $('#results').innerHTML=archiveGroups(matches)
+}
+function archive(list){
+let sample=!list.length
+if(sample)list=[
+{week:'지난주',name:'토끼',q:'실패가 두려워 시작을 미루게 돼요',book:'아주 작은 습관의 힘',hint:'습관을 2분 안에 할 수 있게 줄여 보라는 대목을 읽고, 매일 한 문장만 쓰기로 했어요.'},
+{week:'지난주',name:'곰',q:'다른 사람의 기대가 자꾸 신경 쓰여요',book:'미움받을 용기',hint:'과제의 분리를 읽고, 내 선택과 상대의 반응을 구분해 보기로 했어요.'}
+].map(n=>({...n,full:true,sample:true}))
+archiveRows=list
+return '<div style="grid-column:1/-1;min-width:0"><div id=searchBar style="display:grid;grid-template-columns:108px minmax(0,1fr);gap:8px"><select id=scope aria-label="검색 항목" onchange="scope=this.value;searchArchive(searchText)"><option value=all>전체</option><option value=q>고민</option><option value=hint>실마리</option><option value=book>책 제목</option><option value=name>작성자</option></select><input style="min-width:0" type=search id=archiveSearch aria-label="지난 책장 검색" placeholder="고민, 실마리, 책 제목, 작성자 검색" oninput="searchArchive(this.value)" value="'+esc(searchText)+'"></div><div id=results aria-live=polite></div></div>'
+}
+function archiveGroups(list){
+if(!list.length)return '<div class=empty>검색 결과가 없어요.</div>'
+const sample=list[0].sample
+return '<div class=fold>'+(sample?'<div class=example>지난 기록이 없어 예시를 보여드려요.</div>':'')+[...new Set(list.map(n=>n.week))].sort().reverse().map(w=>{
+let rows=list.filter(n=>n.week===w)
+return '<h3>'+(sample?'예시 · 지난주':w.replaceAll('-','. ')+' 주간')+' <small>기록 '+rows.length+'개</small></h3>'+rows.map(card).join('')
+}).join('')+'</div>'
+}
+function card(n){
+let mine=view==='mine',big=view==='big',full=n.full||mine
+let fold=mine||view==='archive'
+let status=n.full?'공개됨':({private:'나만 보기',day:'당일 공개 예정',early:'고민만 공개'})[n.mode]
+let title=fold?'<details><summary><div>'+(mine?'<span class=tag>'+status+'</span><span>'+n.week+' 주간</span>':'<span class=tag>'+esc(n.name)+'</span>')+'<b>'+esc(n.q)+'</b>'+(!mine&&n.book?'<small>📖 '+esc(n.book)+'</small>':'')+'</div></summary><hr>':'<div class="row between"><b>'+['🐰','🐻','🐱','🐸','🐥'][n.uid%5]+' '+esc(n.name)+'</b><small>'+n.week+' 주간</small></div><hr><h3>'+esc(n.q)+'</h3>'
+return '<article>'+title+(full?'<small>찾은 실마리</small><p>'+esc(n.hint||'아직 찾고 있어요.')+'</p>'+(view==='archive'?'':'<div class=book>📖 '+esc(n.book||'미입력')+'</div>'):'<p class=soft>책과 실마리는 아직 비공개예요.</p>')+(n.full&&!big&&!n.sample?'<hr><div class="row reactions">'+['❤️ 공감해요','🌱 응원해요','💡 좋은 실마리','📚 읽어볼래요'].map((s,i)=>n.mine?'<small>'+s+' '+n.counts[i]+'</small>':btn(s+' '+n.counts[i],"go(view,'react',{id:'"+n.id+"',i:"+i+"})",n.pick===i?'active':'')).join('')+'</div>':'')+(mine?'<hr><div class=row>'+(n.week===d.week?btn('수정',"show('write')"):'')+(n.mode!=='private'?btn('나만 보기로 변경',"if(confirm('모임 책장에서 내릴까요?'))go('mine','hide',{id:'"+n.id+"'})",'plain'):'')+'</div>':'')+(fold?'</details>':'')+'</article>'
+}
+go(location.hash==='#archive'?'archive':'home')
+</script></html>
+
+
+
+
+
