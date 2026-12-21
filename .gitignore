@@ -1,0 +1,8 @@
+*
+!/.gitignore
+!/index.html
+!/server.cjs
+!/package.json
+!/render.yaml
+!/DEPLOY.md
+!/README.md
